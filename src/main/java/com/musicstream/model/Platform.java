@@ -16,11 +16,11 @@ public class Platform {
 
     private static final String PLATFORM_NAME = "StreamFlow";
 
-    private List<User> users;
-    private List<Artist> artists;
-    private List<Album> albums;
-    private List<Song> songs;
-    private List<Playlist> publicPlaylists;
+    private final List<User> users;
+    private final List<Artist> artists;
+    private final List<Album> albums;
+    private final List<Song> songs;
+    private final List<Playlist> publicPlaylists;
 
     // ID counters
     private int userCounter = 1;
@@ -41,6 +41,11 @@ public class Platform {
 
     public FreeUser registerFreeUser(String username, String email, String password)
             throws InstanceLimitException {
+
+        if (username == null || username.isBlank())
+            throw new IllegalArgumentException("Username cannot be empty");
+        if (email == null || email.isBlank())
+            throw new IllegalArgumentException("Email cannot be empty");
         validateUniqueEmail(email);
         String id = "U" + String.format("%03d", userCounter++);
         FreeUser u = new FreeUser(id, username, email, password);
@@ -51,6 +56,10 @@ public class Platform {
 
     public PremiumUser registerPremiumUser(String username, String email, String password, double fee)
             throws InstanceLimitException {
+        if (username == null || username.isBlank())
+            throw new IllegalArgumentException("Username cannot be empty");
+        if (email == null || email.isBlank())
+            throw new IllegalArgumentException("Email cannot be empty");
         validateUniqueEmail(email);
         String id = "U" + String.format("%03d", userCounter++);
         PremiumUser u = new PremiumUser(id, username, email, password, fee);
@@ -75,7 +84,10 @@ public class Platform {
     }
 
     public void listUsers() {
-        if (users.isEmpty()) { System.out.println("No users registered."); return; }
+        if (users.isEmpty()) {
+            System.out.println("No users registered.");
+            return;
+        }
         System.out.println("\n── Users (" + users.size() + ") ──────────────────────────");
         users.forEach(u -> System.out.println("  " + u));
     }
@@ -83,6 +95,8 @@ public class Platform {
     // ── Artist management ─────────────────────────────────────────────────────
 
     public Artist addArtist(String name, String genre, String bio) throws InstanceLimitException {
+        if (name == null || name.isBlank())
+            throw new IllegalArgumentException("Artist name cannot be empty");
         String id = "A" + String.format("%03d", artistCounter++);
         Artist a = new Artist(id, name, genre, bio);
         artists.add(a);
@@ -106,7 +120,10 @@ public class Platform {
     }
 
     public void listArtists() {
-        if (artists.isEmpty()) { System.out.println("No artists found."); return; }
+        if (artists.isEmpty()) {
+            System.out.println("No artists found.");
+            return;
+        }
         System.out.println("\n── Artists (" + artists.size() + ") ──────────────────────────");
         artists.forEach(a -> System.out.println("  " + a));
     }
@@ -114,7 +131,12 @@ public class Platform {
     // ── Song management ───────────────────────────────────────────────────────
 
     public Song addSong(String title, String artistId, String genre, double duration,
-                        boolean explicit, int releaseYear) throws InstanceLimitException, NotFoundException {
+            boolean explicit, int releaseYear) throws InstanceLimitException, NotFoundException {
+
+        if (title == null || title.isBlank())
+            throw new IllegalArgumentException("Song title cannot be empty");
+        if (duration <= 0)
+            throw new IllegalArgumentException("Duration must be positive");
         findArtistById(artistId); // validates artist exists
         String id = "S" + String.format("%03d", songCounter++);
         Song s = new Song(id, title, artistId, genre, duration, explicit, releaseYear);
@@ -147,7 +169,10 @@ public class Platform {
     }
 
     public void listSongs() {
-        if (songs.isEmpty()) { System.out.println("No songs found."); return; }
+        if (songs.isEmpty()) {
+            System.out.println("No songs found.");
+            return;
+        }
         System.out.println("\n── Songs (" + songs.size() + ") ──────────────────────────");
         songs.forEach(s -> System.out.println("  " + s));
     }
@@ -195,7 +220,10 @@ public class Platform {
     }
 
     public void listAlbums() {
-        if (albums.isEmpty()) { System.out.println("No albums found."); return; }
+        if (albums.isEmpty()) {
+            System.out.println("No albums found.");
+            return;
+        }
         System.out.println("\n── Albums (" + albums.size() + ") ──────────────────────────");
         albums.forEach(a -> System.out.println("  " + a));
     }
@@ -214,7 +242,10 @@ public class Platform {
     }
 
     public void listPublicPlaylists() {
-        if (publicPlaylists.isEmpty()) { System.out.println("No public playlists."); return; }
+        if (publicPlaylists.isEmpty()) {
+            System.out.println("No public playlists.");
+            return;
+        }
         System.out.println("\n── Public Playlists (" + publicPlaylists.size() + ") ──");
         publicPlaylists.forEach(p -> System.out.println("  " + p));
     }
@@ -246,10 +277,21 @@ public class Platform {
         }
     }
 
-    public List<User> getUsers() { return new ArrayList<>(users); }
-    public List<Artist> getArtists() { return new ArrayList<>(artists); }
-    public List<Song> getSongs() { return new ArrayList<>(songs); }
-    public List<Album> getAlbums() { return new ArrayList<>(albums); }
+    public List<User> getUsers() {
+        return new ArrayList<>(users);
+    }
+
+    public List<Artist> getArtists() {
+        return new ArrayList<>(artists);
+    }
+
+    public List<Song> getSongs() {
+        return new ArrayList<>(songs);
+    }
+
+    public List<Album> getAlbums() {
+        return new ArrayList<>(albums);
+    }
 
     public String generatePlaylistId() {
         return "P" + String.format("%03d", playlistCounter++);
